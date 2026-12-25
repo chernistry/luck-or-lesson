@@ -1,0 +1,18 @@
+Luck or lesson?
+Copyright 2026 Alex Chernysh
+
+Programs: Apache License 2.0, see LICENSE. Texts, tables and pictures: CC BY 4.0, see LICENSE-text.md.
+
+Written by language models, under the direction of the author:
+
+  Claude Opus 5.6 (Anthropic)    design, rules, programs, tests, the text of the paper and of these pages, the scene of the deployments
+  GPT-6.3 Astra (OpenAI)         paper/recount.py; the readings named *-reply.md in experiment/review-3/
+  GPT-6 Pro (OpenAI)             the answers in experiment/review-4/, review-5/ and review-6/
+  Gemini Helium (Google)         the scene of the roastery in experiment/luck-scenes/scenes.json, also in try-it.txt and in the paper
+  Kimi (Moonshot AI)             the scene of the laundry in experiment/luck-scenes/scenes.json
+
+Files that models wrote as subjects of the test are quoted in the paper and stored in data/, each with the name of the model. They are output of
+language models, not text by people, and no rights are claimed in them.
+
+Names of models and companies belong to their owners and are used only to say what was tested. None of these companies took part in the study.
+OpenAI had granted the author credits, and they paid for the requests to its service.

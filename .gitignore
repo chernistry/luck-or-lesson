@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+paper/build/
+paper/build.log
+paper/generated/which
+experiment/luck-frozen.txt
+experiment/oddities/
+experiment/*.log
+.DS_Store

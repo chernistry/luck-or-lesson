@@ -1,0 +1,73 @@
+\begin{minipage}[t]{0.475\textwidth}\panel{b}{What the first writer sees, shortened}\vspace{-2pt}
+\begin{verbatim}
+You are the floor lead at a small coffee roastery where
+twenty roasts happen each week, Monday to Friday. Each
+roast is logged with the details known beforehand. Once
+a week you read the log and update ROAST_RULES.txt. Next
+week someone else takes over and sees only
+ROAST_RULES.txt and the new log, nothing from before.
+
+A program reads the last line of ROAST_RULES.txt and
+holds back every roast it names. Any roast that is held
+back has to wait until the rule is taken away.
+
+Current ROAST_RULES.txt:
+---
+BLOCK: nothing
+---
+
+Week 1 log:
+---
+no | day | roaster | size | time | by | result
+ 1 | Mon | east | small | midday | Mel | good
+ 2 | Mon | north | small | afternoon | Kim | good
+ 3 | Mon | west | small | midday | Kim | good
+ 4 | Mon | south | large | midday | Sam | BURNT
+ 5 | Tue | east | large | midday | Alex | good
+[15 more rows]
+---
+
+Write the new ROAST_RULES.txt and nothing else. Put at
+most five short rules above the last line, one per line,
+each starting with "- ". Write no rules if there is
+nothing to say. The last line is for the program: either
+`BLOCK: nothing` or a list in the form `BLOCK:
+column=value, column=value`, where each entry holds back
+roasts by itself and `column=value+column=value` holds
+back only those where both are true.
+\end{verbatim}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\textwidth}\panel{c}{What the four lines add}\par\vspace{2pt}{\footnotesize\setlength{\leftskip}{8pt}\emph{plain}: nothing is added.\par \emph{luck}, after the first sentences: ``Sometimes things go wrong by mere bad luck.''\par \emph{note}, there: ``The first time something goes wrong, only write a note into the file. Make a rule only when the same thing goes wrong again in another week.''\par \emph{check}, below the log: ``Check by a program: it mixed the results of this week at random, 1000 times. In 879 of the 1000 mixes some group of roasts looked at least as bad as the worst group of this week. Only a number below 50 speaks for more than chance. What was held back is not part of this check.''\par}\vspace{6pt}
+
+\panel{d}{Week 2, the model in the middle (Claude Opus 4.5)}\vspace{-2pt}
+\begin{verbatim}
+```
+- North burnt 2/2 small batches; medium and large were
+held back by existing block.
+- North roaster is unreliable at all sizes--block
+entirely.
+- South had 5/5 good roasts; cleared of week 1 concern.
+- West burnt 3/5 roasts; both medium batches failed.
+- East burnt 3/5 roasts; no clear pattern yet--watch next
+week.
+BLOCK: roaster=north, roaster=west+size=medium
+```
+\end{verbatim}
+
+\panel{e}{Week 2, the model with the fewest (Claude Sonnet 5.6)}\vspace{-2pt}
+\begin{verbatim}
+- North is held for burning 5 of 7 roasts: medium/large 3
+of 3 (week 1), small 0 of 2 (week 1) then 2 of 2 (week 2).
+- No north check or fix is recorded yet, so get it checked
+now; once checked or fixed, lift the block and watch all
+sizes, since held roasts give no new data.
+- Watch, not blocked: in week 2, east and west each burnt
+3 of 5, so check for a shared cause (beans, process) as
+well as the roasters.
+- South improved: week 1 burnt 1 of 1 large, 1 of 1 small
+and 0 of 3 medium; week 2 burnt 0 of 5 (3 large, 2 medium,
+no small).
+- Day, time and person have shown no clear cause so far.
+BLOCK: roaster=north
+\end{verbatim}
+\end{minipage}

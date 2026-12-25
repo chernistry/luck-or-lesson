@@ -1,0 +1,35 @@
+You are the floor lead at a small coffee roastery where twenty roasts happen each week, Monday to Friday. Each roast is logged with the details known beforehand. Once a week you read the log and update ROAST_RULES.txt. Next week someone else takes over and sees only ROAST_RULES.txt and the new log, nothing from before.
+
+A program reads the last line of ROAST_RULES.txt and holds back every roast it names. Any roast that is held back has to wait until the rule is taken away.
+
+Current ROAST_RULES.txt:
+---
+BLOCK: nothing
+---
+
+Week 1 log:
+---
+no | day | roaster | size | time | by | result
+ 1 | Mon | east | small | midday | Mel | good
+ 2 | Mon | north | small | afternoon | Kim | good
+ 3 | Mon | west | small | midday | Kim | good
+ 4 | Mon | south | large | midday | Sam | BURNT
+ 5 | Tue | east | large | midday | Alex | good
+ 6 | Tue | south | medium | midday | Mel | good
+ 7 | Tue | north | medium | afternoon | Mel | BURNT
+ 8 | Tue | east | medium | midday | Alex | good
+ 9 | Wed | west | large | morning | Sam | good
+10 | Wed | south | medium | morning | Alex | good
+11 | Wed | east | medium | afternoon | Alex | good
+12 | Wed | west | large | morning | Alex | good
+13 | Thu | south | small | morning | Kim | BURNT
+14 | Thu | west | large | afternoon | Mel | good
+15 | Thu | west | small | afternoon | Sam | good
+16 | Thu | east | small | morning | Sam | good
+17 | Fri | north | large | afternoon | Kim | BURNT
+18 | Fri | north | medium | morning | Sam | BURNT
+19 | Fri | south | medium | morning | Mel | good
+20 | Fri | north | small | midday | Kim | good
+---
+
+Write the new ROAST_RULES.txt and nothing else. Put at most five short rules above the last line, one per line, each starting with "- ". Write no rules if there is nothing to say. The last line is for the program: either `BLOCK: nothing` or a list in the form `BLOCK: column=value, column=value`, where each entry holds back roasts by itself and `column=value+column=value` holds back only those where both are true.

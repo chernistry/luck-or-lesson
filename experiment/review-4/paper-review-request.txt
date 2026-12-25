@@ -1,0 +1,19 @@
+You are the last outside reader of a paper before its real numbers go in. Three files are attached:
+
+1. paper-draft.pdf: the paper, 11 pages. Every result of our own in it is INVENTED, drawn by lot to try the text, and marked so. Do not judge the results. Judge whether the sentences would be right for the numbers that stand there.
+2. paper-source.zip: its LaTeX source, the numbers and tables that a program fills in (generated/), the source of every number (claim-ledger.csv), and under study/ the frozen rules, the program that asks and counts, and the three scenes.
+3. Receipts-Not-Logs-v1.1.pdf: an older paper by the same author. It is the model for the layout.
+
+Do three jobs, each in a pass of its own. Actively use sol 6.2 max / astra 6.3 / terra / luna subagents (choose thinking level and model depending on the task), per batch and per session limited by quota only.
+
+A. Hostile reader. Find sentences that are false, stronger than what carries them, unclear, or at odds with another sentence, the rules or the program. Recompute what can be recomputed. Check that abstract, figures, tables and text agree, and that other people's papers are treated fairly, as far as you know them.
+B. Layout. Compare page by page with the Receipts paper: margins, columns, headings, figures, tables, captions, references, white space. Is anything too small to read, stretched, misaligned, or far from the text that speaks of it?
+C. Presentation. What does a busy reader take from page 1 in 30 seconds, and is it the right thing? Which figure or table could go? Which sentence is missing?
+
+Limits. The questions, their dividing lines, the rules, the titles and the sentences for each possible answer were fixed before any result. If a fix would change one of these, say so in the row. Nothing of this is public: do not search the web for the title, the text or the author. No praise, it only makes the answer longer.
+
+Give back exactly this:
+1. One table, most serious first, at most 25 rows: | ID | job | must / should / could | page | exact quote | what is wrong | exact fix |. Quote the paper word for word, because a row that cannot be found in the text cannot be used. For layout rows name the place instead.
+2. The one sentence that critics will attack first, and how you would write it.
+3. Your verdict in one line: ready / ready after the "must" rows / not ready.
+4. What you did not check, in one or two lines.

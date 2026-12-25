@@ -1,0 +1,195 @@
+\begin{thebibliography}{28}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Bai and Zhi(2026)]{bai2026optimal}
+Yingjie Bai and Weiming Zhi.
+\newblock The optimal memory of failure is lossy: Wrongful convictions in
+  shared failure banks for autonomous research.
+\newblock In \emph{AI4Science Workshop at NeurIPS}, 2026.
+\newblock \url{https://openreview.net/forum?id=ZSUCDw8SSy}.
+
+\bibitem[Carro and Lagnado(2026)]{carro2026human}
+Maria~Victoria Carro and David Lagnado.
+\newblock Human attribution of causality to {AI} across agency, misuse, and
+  misalignment.
+\newblock \emph{arXiv preprint arXiv:2603.13236}, 2026.
+
+\bibitem[Chen et~al.(2026)Chen, Li, Li, Shen, Yuan, and Ren]{chen2026lesson}
+Guokai Chen, Haoran Li, Annan Li, Dou Shen, Xiaomin Yuan, and Jinhui Ren.
+\newblock A lesson is a hypothesis: Gated counterfactual memory for co-evolving
+  {LLM} game agents.
+\newblock \emph{arXiv preprint arXiv:2612.36782}, 2026.
+
+\bibitem[Chu(2026)]{chu2026summaries}
+Wenhui Chu.
+\newblock When do summaries become instructions? unsupported policy in {LLM}
+  agents' self-written handoff summaries.
+\newblock \emph{arXiv preprint arXiv:2611.06545}, 2026.
+
+\bibitem[Denrell and March(2001)]{denrell2001adaptation}
+Jerker Denrell and James~G. March.
+\newblock Adaptation as information restriction: The hot stove effect.
+\newblock \emph{Organization Science}, 12\penalty0 (5):\penalty0 523--538,
+  2001.
+\newblock \doi{10.1287/orsc.12.5.523.10092}.
+
+\bibitem[Dixit et~al.(2026)Dixit, Kamal, and Oates]{dixit2026honest}
+Prakhar Dixit, Sadia Kamal, and Tim Oates.
+\newblock Honest lying: Understanding memory confabulation in reflexive agents.
+\newblock \emph{arXiv preprint arXiv:2605.29463}, 2026.
+
+\bibitem[Eldridge et~al.(2026)Eldridge, Faltyn, and
+  Nguyen]{eldridge2026multiplicity}
+Peter~S. Eldridge, Mateusz Faltyn, and Minh Nguyen.
+\newblock Multiplicity amnesia and paralysis in {LLM} data agents.
+\newblock \emph{arXiv preprint arXiv:2612.15333}, 2026.
+
+\bibitem[Fan et~al.(2026)Fan, Gronskiy, Vasseur, and Nushi]{fan2026dejavubench}
+Dongyang Fan, Alex Gronskiy, JP~Vasseur, and Besmira Nushi.
+\newblock {DejaVuBench}: Do agents learn from experience over ultra-long
+  horizons?
+\newblock \emph{arXiv preprint arXiv:2612.10884}, 2026.
+
+\bibitem[Gloaguen et~al.(2026)Gloaguen, M{\"u}ndler-Sasahara, M{\"u}ller,
+  Raychev, and Vechev]{gloaguen2026evaluating}
+Thibaud Gloaguen, Niels M{\"u}ndler-Sasahara, Mark~Niklas M{\"u}ller, Veselin
+  Raychev, and Martin Vechev.
+\newblock Evaluating {AGENTS.md}: Are repository-level context files helpful
+  for coding agents?
+\newblock \emph{arXiv preprint arXiv:2602.11988}, 2026.
+
+\bibitem[He et~al.(2026)He, Dong, Zheng, Zheng, Wang, Song, Pei, Zhuang, Zhu,
+  Li, et~al.]{he2026deconfounded}
+Yinhan He, Cassie Dong, Wendy Zheng, Zaiyi Zheng, Lifeng Wang, Renjie Song,
+  Daqi Pei, Zexin Zhuang, Jin Zhu, Ziliu Li, et~al.
+\newblock A deconfounded memory mechanism for machine learning engineer agent
+  systems.
+\newblock \emph{arXiv preprint arXiv:2612.14007}, 2026.
+
+\bibitem[Heander et~al.(2026)Heander, S{\"o}derberg, and
+  Rydenf{\"a}lt]{heander2026admitted}
+Lo~Gullstrand Heander, Emma S{\"o}derberg, and Christofer Rydenf{\"a}lt.
+\newblock Admitted is not effective: Lessons from a notary-gated retrospective
+  loop in an agentic pipeline.
+\newblock \emph{arXiv preprint arXiv:2611.29727}, 2026.
+
+\bibitem[Jayshree et~al.(2026)Jayshree, Sharma, Agrawal, and
+  Jiang]{jayshree2026causal}
+Anand~Ramaswamy Jayshree, Ritvij Sharma, Ekansh Agrawal, and Shanduojiao Jiang.
+\newblock Causal claim-to-trust graph: Calibrating long-horizon trust from
+  claim-level failure provenance.
+\newblock \emph{arXiv preprint arXiv:2612.04824}, 2026.
+
+\bibitem[Lee et~al.(2026)Lee, Choi, Baek, and Hwang]{lee2026trust}
+Yukyeong Lee, Yumin Choi, Jinheon Baek, and Sung~Ju Hwang.
+\newblock Don't just trust your memory: Evidence-linked memory reduces
+  memory-induced degradation in {LLM} agents.
+\newblock \emph{arXiv preprint arXiv:2611.14320}, 2026.
+
+\bibitem[Levitt and March(1988)]{levitt1988organizational}
+Barbara Levitt and James~G. March.
+\newblock Organizational learning.
+\newblock \emph{Annual Review of Sociology}, 14:\penalty0 319--338, 1988.
+\newblock \doi{10.1146/annurev.so.14.080188.001535}.
+
+\bibitem[Li et~al.(2026)Li, Wu, Ji, Zhang, Fei, Zhang, Lee, and
+  Hsu]{li2026taming}
+Bobo Li, Rui Wu, Zibo Ji, Meishan Zhang, Hao Fei, Min Zhang, Mong-Li Lee, and
+  Wynne Hsu.
+\newblock Taming actor-observer asymmetry in agents via dialectical alignment.
+\newblock \emph{arXiv preprint arXiv:2604.19548}, 2026.
+
+\bibitem[Liao et~al.(2026)Liao, Wang, Zhu, Du, Yan, and Chen]{liao2026belief}
+Junfeng Liao, Qizhou Wang, Jianing Zhu, Bo~Du, Rui Yan, and Xiuying Chen.
+\newblock Belief memory: Agent memory under partial observability.
+\newblock \emph{arXiv preprint arXiv:2605.05583}, 2026.
+
+\bibitem[Mai et~al.(2026)Mai, Shao, Qiao, Zhang, Zhou, and
+  Pang]{mai2026illusory}
+Peihua Mai, Zhuoyan Shao, Xinbao Qiao, Meng Zhang, Xinyue Zhou, and Yan Pang.
+\newblock Illusory pattern perception drives spurious inference in large
+  language models.
+\newblock \emph{arXiv preprint arXiv:2610.07791}, 2026.
+
+\bibitem[Nakayashiki(2026)]{nakayashiki2026lessons}
+Kazuki Nakayashiki.
+\newblock Lessons from luck: Do {LLM}-written lessons carry chance into an
+  agent's next decision?
+\newblock \emph{arXiv preprint arXiv:2610.33029}, 2026.
+
+\bibitem[Ouyang et~al.(2025)Ouyang, Yan, Hsu, Chen, Jiang, Wang, Han, Le,
+  Daruki, Tang, et~al.]{ouyang2025reasoningbank}
+Siru Ouyang, Jun Yan, I-Hung Hsu, Yanfei Chen, Ke~Jiang, Zifeng Wang, Rujun
+  Han, Long~T. Le, Samira Daruki, Xiangru Tang, et~al.
+\newblock {ReasoningBank}: Scaling agent self-evolving with reasoning memory.
+\newblock \emph{arXiv preprint arXiv:2509.25140}, 2025.
+
+\bibitem[Shinn et~al.(2023)Shinn, Cassano, Berman, Gopinath, Narasimhan, and
+  Yao]{shinn2023reflexion}
+Noah Shinn, Federico Cassano, Edward Berman, Ashwin Gopinath, Karthik
+  Narasimhan, and Shunyu Yao.
+\newblock Reflexion: Language agents with verbal reinforcement learning.
+\newblock \emph{arXiv preprint arXiv:2303.11366}, 2023.
+
+\bibitem[Tayebati(2026)]{tayebati2026pandaprobe}
+Sina Tayebati.
+\newblock {PandaProbe}: Agents that learn from mistakes by revising their own
+  rules.
+\newblock \emph{arXiv preprint arXiv:2612.05227}, 2026.
+
+\bibitem[Wang et~al.(2026{\natexlab{a}})Wang, Dong, Liang, Zhang, Luo, Liu,
+  Xue, and Tang]{wang2026memguard}
+Haoyu Wang, Guangyuan Dong, He~Liang, Zijing Zhang, Jiachen Luo, Chuang Liu,
+  Chao Xue, and Hao Tang.
+\newblock {MemGuard}: Persisting verifier signals for {LLM}-agent memory
+  governance.
+\newblock \emph{arXiv preprint arXiv:2608.21867}, 2026{\natexlab{a}}.
+
+\bibitem[Wang et~al.(2026{\natexlab{b}})Wang, Qian, Lin, Xu, Chen, Jiang, Liu,
+  and Yu]{wang2026phantom}
+Su~Wang, Pin Qian, Yifan Lin, Jingzhou Xu, Yihang Chen, Xiaochong Jiang, Lifei
+  Liu, and Haoran Yu.
+\newblock Phantom guardrails: When self-improving agent harnesses fix failures
+  that never happened.
+\newblock \emph{arXiv preprint arXiv:2607.13083}, 2026{\natexlab{b}}.
+
+\bibitem[Wei et~al.(2026)Wei, Tan, Wang, and Zhou]{wei2026scale}
+Zhijie Wei, Ferris Tan, Jinghui Wang, and Hao Zhou.
+\newblock Scale and selection: What makes automatic harness evolution work for
+  visual-interface robot agents.
+\newblock \emph{arXiv preprint arXiv:2609.39304}, 2026.
+
+\bibitem[Xu et~al.(2026)Xu, Chen, Hussain, Xu, Hasan, and
+  Liu]{xu2026experience}
+Zijian Xu, Hongyu Chen, Tahmid Hussain, Qi~Xu, Md~Mahmudul Hasan, and Mei Liu.
+\newblock Experience is not evidence: Toward evidence-governed memory for
+  clinical diagnostic agents.
+\newblock \emph{arXiv preprint arXiv:2612.27408}, 2026.
+
+\bibitem[Ye et~al.(2026)Ye, Li, Pruksachatkun, Zhang, and Wu]{ye2026fragility}
+Qinyuan Ye, Yu~Li, Yada Pruksachatkun, Jiaxin Zhang, and Chien-Sheng Wu.
+\newblock On the fragility of self-improving agents: Variance, task order, and
+  underspecification.
+\newblock \emph{arXiv preprint arXiv:2608.18066}, 2026.
+
+\bibitem[Zhang et~al.(2026)Zhang, Lin, Wu, Sun, Li, Li, and
+  Peng]{zhang2026useful}
+Dylan Zhang, Yanshan Lin, Zhengkun Wu, Yihang Sun, Bingxuan Li, Dianqi Li, and
+  Hao Peng.
+\newblock Useful memories become faulty when continuously updated by {LLMs}.
+\newblock \emph{arXiv preprint arXiv:2605.12978}, 2026.
+\newblock NeurIPS 2026.
+
+\bibitem[Zollo(2009)]{zollo2009superstitious}
+Maurizio Zollo.
+\newblock Superstitious learning with rare strategic decisions: Theory and
+  evidence from corporate acquisitions.
+\newblock \emph{Organization Science}, 20\penalty0 (5):\penalty0 894--908,
+  2009.
+\newblock \doi{10.1287/orsc.1090.0459}.
+
+\end{thebibliography}

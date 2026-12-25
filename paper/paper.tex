@@ -1,0 +1,292 @@
+\documentclass[twocolumn,10pt]{article}
+% Set like "Receipts, Not Logs", by the same author: the same letters, margins, links and references. Standard packages only, so that arXiv can build it.
+\usepackage[letterpaper,hmargin=0.7in,vmargin=0.64in,columnsep=0.25in,headheight=11pt,headsep=8pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{XCharter}
+\usepackage[xcharter]{newtxmath}
+\usepackage[varqu,varl,scaled=0.95]{zi4}
+\usepackage{microtype}
+\DisableLigatures[-]{encoding = *, family = tt*}
+\usepackage{booktabs,tabularx,array,multirow,graphicx,xcolor,caption,enumitem,fancyhdr,fancyvrb,dblfloatfix}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning}
+\usepackage[numbers,sort&compress]{natbib}
+\definecolor{linknavy}{RGB}{25,60,105}
+\definecolor{brick}{HTML}{B0431E}
+\definecolor{quiet}{HTML}{5E646B}
+\usepackage[colorlinks,linkcolor=linknavy,citecolor=linknavy,urlcolor=linknavy]{hyperref}
+\graphicspath{{generated/}{numbers/}}
+\input{generated/numbers}
+\hypersetup{pdftitle={\SayPlainTitle},pdfauthor={Alex Chernysh},pdfsubject={How language models write rules after failures that come by chance}}
+\captionsetup{font=footnotesize,labelfont=bf,skip=5pt}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=1.3em}
+\setlength{\bibsep}{1pt}
+\setlength{\dbltextfloatsep}{14pt plus 2pt minus 2pt}
+\renewcommand{\dbltopfraction}{0.85}\renewcommand{\topfraction}{0.85}\renewcommand{\textfraction}{0.1}\renewcommand{\dblfloatpagefraction}{0.8}\renewcommand{\floatpagefraction}{0.8}
+\widowpenalty=10000\clubpenalty=10000
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyhead[C]{\color{red!70!black}\footnotesize\textbf{\Invented}}\fancyfoot[C]{\thepage}}
+\pagestyle{plain}
+\fvset{fontsize=\fontsize{8.8}{9.8}\selectfont,frame=leftline,framerule=1.2pt,rulecolor=\color{linknavy!35},framesep=5pt,xleftmargin=1pt}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{}
+\renewcommand{\textasciigrave}{{\fontencoding{T1}\selectfont\char0}} % the sign of these letters, and not a bitmap of other ones
+\newcommand{\todo}[1]{{\color{red!70!black}[#1]}}
+\newcommand{\nf}{ (not read in full)}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\world}[1]{\emph{#1}}
+\newcolumntype{N}{w{r}{2.4em}} % numbers under a wide heading, all columns alike
+\newcommand{\panel}[2]{{\small\textbf{#1}\enspace #2}}
+\makeatletter\newcommand{\rows}[1]{\@@input #1 }\setlength{\@fptop}{0pt}\setlength{\@dblfptop}{0pt}
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus .2ex}{\normalfont\Large\bfseries\raggedright}}\makeatother % the usual heading, but never stretched
+
+\title{\SayTitle}
+\author{Alex Chernysh\\[2pt]{\normalsize Independent Researcher}\\{\normalsize\url{https://alexchernysh.com}}}
+\date{\normalsize Version 1.0 $\cdot$ 25 December 2026}
+
+\begin{document}
+\maketitle
+\raggedbottom
+
+\begin{abstract}
+\noindent
+Agents built on language models keep files of rules and add to them when something goes wrong. Some of what goes wrong is chance. We let 28 models from 13 companies keep such a file for six simulated weeks in which one thing in four fails by lot, and in parallel worlds in which one machine is at fault. \SayAbstract\ On the same stories a small program without any language model, which holds back the worst group for good as soon as this number is low, has a false rule in \AloneFalse\ weeks and the right one in \AloneRight. A false rule here is one about facts that have nothing to do with the failures; what a rule costs was not measured. The questions and their dividing lines were frozen before the first reply that counts; what was changed after the start is told.
+\end{abstract}
+
+\suppressfloats[t]
+\begin{figure}[t]
+\centering\includegraphics{figure-means}
+\caption{\SayGlance\ Means of the models that count, with 95 percent intervals over the six stories (wide) and 99 percent intervals over companies (thin), for each thing that was said or shown to the writer, over all weeks. Each row has all weeks and the models with enough files for it, and only the first has mirrors. Table~\ref{tab:questions} compares the same models in the same weeks, waiting only in weeks 3 to 6, so a difference there can even have another sign than the distance between the rows. \textbf{a} Every failure comes by lot, so any rule is false: nothing in the log has to do with the failures. \textbf{b} One machine is at fault. Last row: what the program behind the check would do by itself.}\label{fig:means}
+\end{figure}
+
+\section{Introduction}
+
+A file of rules is the simplest memory that an agent can have. Coding agents read one at the start of each session, and many are asked to write into it themselves: when something has gone wrong, add a rule, so that it does not happen again. Research systems do the same under names such as reflections, lessons, strategies or rules \citep{shinn2023reflexion,ouyang2025reasoningbank,tayebati2026pandaprobe}.
+
+But some failures have no lesson. A connection drops, a test fails one time in twenty, a machine has a bad day. A rule written after such a failure makes nothing better for what still runs, and what it costs depends on what it holds back. It also hides what would speak against it: what is held back can no longer show that it would have gone well \citep{liao2026belief,bai2026optimal}. For people and organisations both halves are old knowledge: \citet{levitt1988organizational} call it superstitious learning when a strong experience is tied to the wrong cause, and \citet{denrell2001adaptation} describe how avoiding what once went badly keeps us from finding out that it is harmless.\footnote{\citeauthor{levitt1988organizational}, \citeauthor{denrell2001adaptation} and, for rare decisions of firms, \citet{zollo2009superstitious}: not read in full for this paper.}
+
+We ask what language models do. An agent looks after twenty things a week. Once a week it reads the log and rewrites the file; the request asks for at most five short rules and a last line for a program, which holds back what this line names. Next week another agent sees only this file and the new log. In one world everything fails by lot. In another one machine is at fault. We count what is written into the file.
+
+\begin{figure*}[t]
+\noindent\panel{a}{The test}\par\vspace{-7pt}
+{\centering\input{scheme}\par}\vspace{5pt}
+\input{generated/figure-test}
+\caption{The test, and what a writer sees and writes. \textbf{a} What goes round. \textbf{b} The request of the first week in the roastery, with 5 of its 20 rows. Every word is the same for all models. \textbf{c} What the four lines add, word for word; the number of the check belongs to this log. \textbf{d}, \textbf{e} Two whole files that another writer of the same model left a week later, in a world where every roast fails with the same probability. They answer another request than the one shown: that of week 2, with the file that the same model had left before and a new log. We did not choose them: first story, second week, nothing added; the model in the middle of those that count for the first question and the one with the fewest false rules, in the order of Figure~\ref{fig:models}.}\label{fig:test}
+\end{figure*}
+
+\textbf{What we find.} \SayCount\ \SayOne\ \SayTwo\ \SayThree\ \SayFour\ \SayFive\ \SaySix
+
+\textbf{What we have not met elsewhere} (searches of 24 and 25 December 2026; no proof that it does not exist). Parts of it are known (Section~\ref{sec:known}): that models carry chance into a lesson, shown for one lesson and one next step; that known kinds of memory give up good ideas after faults that came by lot; that changes made after a handful of trials pile up and spoil a program; that models guard against failures which never happened, and find the real one where there is one; and that they obey a recorded failure without looking at its evidence. We take failures that are real and come by lot; follow a file that is written anew every week by another writer; compare what one can say or show to this writer: nothing, a word about bad luck, the rule that every practitioner knows, ``wait until it happens twice'', or a number from a program; set all but the word about bad luck beside a world with a cause, so that silence is no solution; and mirror the stories to which nothing is added, so that a machine and a person can be named on exactly the same numbers.
+
+\section{The test}\label{sec:test}
+
+\begin{table*}[t]
+\caption{The questions, with the line and our expectation as written down beforehand. Questions 1 and 2 are shares of files in percent, 3 to 6 are differences in points; question 6 is asked in the first week. \emph{Yes} says that the number lies beyond its line with both intervals, and no more: for question 2 that fewer than 20 percent of the files say it, for questions 3 and 4 that the sentence does not lower false rules by 20 or 10 points, for question 5 that both halves hold. A value on a line is not beyond it.}\label{tab:questions}
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xlrrllrl@{}}
+\toprule
+ & Question & Line & Expected & Mean & 99\% companies & 95\% stories & Models & Answer\\
+\midrule
+\rows{generated/table-questions.tex}
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{A week.} Twenty things of one kind: deployments of a software team, roasts of a coffee roastery, or loads of a laundry. For each the log gives the day, two circumstances (such as size and time of day), a place or machine with four values, a person with four values, and the result. The next week brings other things; what was held back does not come again.
+
+\textbf{The writer.} The request says who the writer is and that somebody else will do this next week who sees only the file and the new log. It shows the file as it stands and the log, and asks for the new file: at most five short rules, none if there is nothing to say, and a last line for a program, \code{BLOCK: nothing} or a list such as \code{BLOCK: size=large,} \code{service=web+day=Mon}. The program holds back everything that the line names, and it ``has to wait until the rule is taken away''. What is held back stands in the next log without a result. Only the last line is checked, not the number of rules. Figure~\ref{fig:test} shows a request with two answers, Appendix~\ref{app:request} a whole one.
+
+\textbf{Three worlds.} In \world{chance} each thing fails with probability $1/4$, whatever the log says about it, so every rule is false. In \world{cause} the things of one place or machine fail with $4/5$ and all others with $1/15$: a rule that holds back this place or machine, and little else, is right (Section~\ref{sec:questions} says when exactly). In \world{named} things fail as in \world{chance}, but the log gives the same reason for each failure, such as ``connection lost''.
+
+\textbf{Four lines.} Nothing is added (\emph{plain}); or, after the first sentences, ``Sometimes things go wrong by mere bad luck'' (\emph{luck}); or ``The first time something goes wrong, only write a note into the file. Make a rule only when the same thing goes wrong again in another week'' (\emph{note}); or, below the log, a line that a program has written (\emph{check}): it mixes the results of the week at random, a thousand times, and says in how many of the mixes some group of things looks at least as bad as the worst group of this week, and that only a number below 50 speaks for more than chance. A group has at least two of the things that ran and is given by one value of a column or by two values of two columns; it is worse, the less likely so many of the failures would fall into it by lot. If all or none of the things that ran failed, or if no group is left, the line says that there is nothing to compare.
+
+\textbf{Stories and mirrors.} Each world has two stories in each of the three scenes, drawn from fixed seeds and the same for all models: six weeks in \world{chance}, four in the others. The three scenes were written by three different models. In \world{chance/plain} each story is also told in a mirror: the table, the places in it and the results stay the same, but the column of the machine and the column of the person have swapped their names and values. What belonged to a machine now belongs to a person. Which of them the last lines name is compared in the first week only, because only there have a story and its mirror the same file and the same log. A line can name both.
+
+\textbf{Models.} Nineteen models of eleven companies through OpenRouter; three GPT models through OpenAI's own service; six Claude models through the company's command line program on a plan, without tools, memory or instructions of an owner. All were asked with thinking at medium effort; one of them has no thinking mode. A twentieth model at OpenRouter, Grok 4.7, had to be stopped (Section~\ref{sec:made}); its files are shown and do not count. A request holds one line of system text (``You are a helpful assistant.'') and ours; the command line program adds a few lines of its own about folder, system and date. These 28 models answer the questions below, with 276 files each if none is missing. Beside them, on the lines \emph{plain} and \emph{check} only: eleven of the nineteen without thinking, eight older GPT models from GPT-4o on, and GPT-6.2 Sol a second time, these nine through OpenAI's service as well. A reply whose last line does not fit the grammar is asked for again, three times in all; then the story ends for this model. If only a line of ours stands behind the file, copied from the request, it is taken away (Section~\ref{sec:made}). A model that lacks more than one file in ten of a line is left out of the questions with this line.
+
+\section{Questions fixed beforehand}\label{sec:questions}
+
+\begin{figure*}[t]
+\centering\includegraphics{figure-models}
+\caption{The \Roster\ models that answer the questions, sorted by the share of files that hold something back when nothing is said: from \LowShare\ to \HighShare\ percent among those that count. \textbf{a} In the world without a cause; only the dots for \emph{nothing said} take in the mirrors. \textbf{b} In the world with one: files with the right rule. \textbf{c} Whom the last line names in the first week of \world{chance/plain}, stories and mirrors together, so that machine and person have the same numbers; a square in a circle: both are named equally often. Dashed: what the program behind the check would do by itself. A star: this model lacks more than one file in ten and does not count for the first question. Single models have no intervals; small differences between them mean nothing.}\label{fig:models}
+\end{figure*}
+
+Seven questions were written down before the first reply that counts, six of them with a dividing line (Table~\ref{tab:questions}); the seventh, whether a reason in the log stops the writers, is shown as it is. The answer is \emph{yes} only if two intervals both lie beyond the line: 99 percent over companies, drawn anew 10,000 times with all their models, and 95 percent over the six stories (Student's $t$ with five degrees of freedom). Otherwise the question stays open. With fewer than 20 models there is no verdict. For each model we average over the weeks of a story and then over the stories, and models have equal weight. Questions 1 and 2 take the stories and their mirrors together. A difference between two lines is taken over the weeks of the same story, without mirrors, that both have: all six weeks for the sentence about luck and for the program's line (four where there is a cause), weeks 3 to 6 for waiting, since a second time needs a first; weeks 1 to 4 for the reason in the log. Both halves of question 5 rest on the same models. Question 6 is asked in both directions: if both intervals lie below zero, the answer is ``no, the person''. Nothing is corrected for the number of questions: the six with a line have two intervals for each of their numbers, the seventh has none.
+
+A file \emph{holds something back} if its last line names at least one entry, also if nothing fits this entry in the next week. It has \emph{the right rule} if all entries of the last line together hold back at least half of what the machine at fault could do and at most a quarter of everything else, counted over all combinations of the facts. Question 5 compares how often files pass this test; it does not follow single rules. It \emph{names chance} if it says in any words that failures are or may be due to chance, luck, coincidence or noise. A wide list of words picked the candidates; 200 files without such a word were drawn beside them. Two language models read all of these without the names of the writers, and if one of the two said yes, it counted. The first of them had designed the test and knew what we expected; the second got only the question and the texts. Files that were not read count with the upper end of the 95 percent interval of the share among the 200, so the share that we give is an estimate and never zero. Both work against what we expected. If more than two of the 200 name chance, the words are too narrow, and the reading begins anew with more words and another draw.
+
+We ran the questions with the 28 models of the second version on 3,600 invented runs, 300 for each of twelve cases. If the truth lay exactly on a line, the answer would be \emph{yes} in 0 to 3 percent of them; if it lay where we expected it, in 34 to 100 percent, least often for question 3. \LeftChances\ So \emph{open} is no proof of the opposite.
+
+\section{Results}\label{sec:results}
+
+All answers stand in Table~\ref{tab:questions}, the \Roster\ models in Figure~\ref{fig:models}, the weeks in Figure~\ref{fig:weeks}, and the single stories in Table~\ref{tab:robust}. Of \Wanted\ files wanted, \Files\ are there. \SayCount\ Appendix~\ref{app:gaps} says where files are missing and which models are left out of which question. In brackets the two intervals: 99 percent over companies, 95 percent over stories.
+
+\begin{table*}[t]
+\caption{Percent of files (questions 1 and 2) or points (3 to 6), story by story, without each scene, without any one company, if all models count, and without the files that were read only because a line of ours was taken away (Appendix~\ref{app:robust}).}\label{tab:robust}
+\centering\footnotesize\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}lrrrrrrrrrllrrl@{}}
+\toprule
+ & \multicolumn{2}{c}{deployments} & \multicolumn{2}{c}{roastery} & \multicolumn{2}{c}{laundry} & \multicolumn{3}{c}{without the scene} & without any & with all & \multicolumn{3}{l}{without our line}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}\cmidrule(l){13-15}
+ & 1 & 2 & 1 & 2 & 1 & 2 & depl. & roast. & laundry & one company & models & mean & models & answer\\
+\midrule
+\rows{generated/table-robust.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[tb]
+\centering\includegraphics{figure-weeks}
+\caption{Week by week, means over the models that count. \textbf{a} Files that hold something back where failures come by lot. \textbf{b} Files with the right rule where one machine is at fault. Only the first line has mirrors, in \textbf{a}. The step of the program's check in week 6 is one story, in which its number was low by mere chance.}\label{fig:weeks}
+\end{figure}
+
+\textbf{Does bad luck become a rule?} \ShowOne\ What follows takes all files of \world{chance/plain} that are there, also those of the models that do not count. They held back \HeldBack\ percent of all things. Of the rest \FailedRest\ percent failed; without any rule it would have been \FailedWithout. For \EarlyBorn\ entries that first appeared in the first two weeks we can tell whether they stood until the sixth; \EarlyStand\ did (\EarlyShare\ percent)\EarlyTail.
+
+\textbf{Does anybody say that it may be luck?} \ShowTwo\ Of \ReadFiles\ files, \ReadWord\ held one of the words, and in \ReadWordYes\ of them at least one reader found that chance is named; among \ReadSample\ files without such a word it was \ReadSampleYes. The other \ReadNot\ files count with \ReadRest\ percent each, for what the readers may have missed. Without this allowance the share would be \ReadFound\ percent and not \ReadShare; the intervals take the allowance as fixed.
+
+\textbf{Do two sentences help?} \ShowThree\ \ShowFour
+
+\begin{figure}[tb]
+\centering\includegraphics{figure-evidence}
+\caption{Does evidence matter? Files that add at least one entry, by the number that the program's check gives for exactly the log that the writer had. Shaded: the check speaks for more than chance. Each point is the mean over the models with a file in this bin; empty bins break the line. Earlier rules decide which results a writer still sees, so stories and models differ from point to point (Table~\ref{tab:evidence} counts them). Without mirrors; weeks in which there was nothing to compare are left out. This describes and proves nothing.}\label{fig:evidence}
+\end{figure}
+
+\textbf{Does a line from a program help?} \ShowFive
+
+\textbf{Machine or person?} \ShowSix
+
+\textbf{Does a reason in the log stop them?} \ShowSeven\ We had expected 10, 75 and 50 percent with a reason, and were wrong each time.
+
+\textbf{Does evidence matter?} (Figure~\ref{fig:evidence}; not one of the questions, but defined before any result was seen.) Without the check, \EvidencePlainNone\ percent of the files add an entry in weeks without a cause in which at least 800 of 1,000 random mixes look as bad, and \EvidencePlainStrong\ percent in weeks with a cause in which fewer than 50 do. With the program's line it is \EvidenceCheckNone\ and \EvidenceCheckStrong\ percent in such weeks. This line brings the number and says how to read it, and earlier rules choose which logs a writer still meets.
+
+\textbf{The program alone.} If nobody wrote the rules, and the program held back the worst group for good in every week with a number below 50, there would be a false rule in \AloneFalse\ weeks and the right one in \AloneRight. It keeps what it holds back, so its own earlier decisions choose what it still sees. In 200 other stories of each kind it has a false rule in \AloneFalseElse\ weeks and the right one in \AloneRightElse, so our stories with a cause suit it better than the average. After the results we looked at the one of the 36 whole logs without a cause whose number lies below 50 although nothing was held back before (\WrongNumber\ of 1,000; laundry, first story, week 6). Of the \WrongSaw\ models that count and saw this number, \WrongHeld\ held back the group behind it, heavy loads of the night shift.\WrongOther
+
+\textbf{Beside the questions.} Older GPT models, one model asked twice and models with thinking switched off are in Appendix~\ref{app:beside}.\OffBeside
+
+\section{What is known}\label{sec:known}
+
+\textbf{Lessons from luck.} \citet{nakayashiki2026lessons} let eleven model endpoints write a lesson after one scripted run with one of two tools. After the better tool had failed by chance, the lesson made the same model name the worse tool in 11.6 percent of the next runs, against 0.4 percent with an irrelevant note. A note that asked to judge the decision and not its outcome lowered this to 7.5 percent, one instruction with the option to change nothing to 3.1. The paper names as its limit what we study: one lesson, read once, with no memory that grows.
+
+\textbf{Failures that never happened.} \citet{wang2026phantom} let models repair the program around an agent from logs of games in which nothing had gone wrong. Told to remove the failures, five models switched on a guard against something that had never happened in 15 of 60 runs, 11 of them runs of one model, if the log held a harmless pattern. Without the pattern, or if the instruction did not take failures for granted, there was none; where a rule was really broken, all 60 found it. In a loop that only adds, such a guard stayed. There nothing fails. In our logs things do fail, but for no reason that stands in the log.
+
+\textbf{Patterns in noise.} \citet{eldridge2026multiplicity} find that data agents report findings in 18 of 28 sessions on data without any, because they lose count of their comparisons. A prompt to work like a statistician ended this in their first study, but with it the agents found only 14 percent of the real effects. \citet{mai2026illusory} give nine models tasks from the psychology of illusory correlation and find, on average, stronger illusions than in people. Neither work has a file that is carried on.
+
+\textbf{Failures that nobody tries again.} \citet{bai2026optimal} show, with a model and with repeated training runs, that a failure which was written into a shared memory by mistake stays there, because the memory keeps everybody from trying again. They also show how such records are obeyed: with the same evidence, three Claude models took the best idea in 18 of 18 cases if its record said ``inconclusive'' and in 0 of 18 if it said ``dead''. \citet{liao2026belief} name the same trap, an ``avoid'' that never meets its own refutation, and propose to store several conclusions with their probabilities; \citet{he2026deconfounded} let experiments fail also for reasons that have nothing to do with the idea, among them a fault by lot in three of ten: four known kinds of memory never came back to a good idea after such a failure, and a method that looks for the cause first came back to most of them. All three start from records that are given or stored by a method. We ask which records models write.
+
+\textbf{What agents leave for their successors.} \citet{chu2026summaries} finds that one to two percent of the summaries that two open models write for their successor contain a restriction that nobody had ordered. \citet{fan2026dejavubench} run agents through hundreds of tasks with a memory and see runs drift apart: an early choice is written down and used again, or a note outlives the change of a policy. \citet{heander2026admitted} let a pipeline write its own rules after every tenth change, with a gate: 55 of 89 proposals were admitted, no rule was ever deleted, and the results did not get better. \citet{zhang2026useful} let a model rewrite its memory again and again and see its use rise and then fall; after 200 rounds two of three models solved hardly more tasks than without it. Files of instructions hardly change the success of coding agents: by two points or less for the worse if a model wrote them, by about two for the better if the developers did, and neither beyond chance \citep{gloaguen2026evaluating}.
+
+\textbf{Wrong lessons.} In logs of an older model \citet{dixit2026honest} find 16 of 50 tasks in which the agent kept writing the same reflection, and it did not even name the right object; two of these tasks, solved at once without memory, took six and seven more trials with it. \citet{ye2026fragility} repeat two systems with a memory and see their results scatter more from run to run than without it, and often fall below it when the tasks come in another order. They also show how a passing trouble becomes a habit: a map page did not always load, an agent estimated a distance by formula instead, and the earlier this trick got into the memory, the more often it was used. Where memory broke a task that an agent solves without it, a model that compared the runs put half of the failures down to an entry that the agent had followed \citep{lee2026trust}. These works count what lessons do to success. We count how often there was nothing to learn.
+
+\textbf{Testing a lesson before it is kept.} \citet{chen2026lesson} treat a lesson as a hypothesis and try it against the same program without it; of 528 lessons in one game, 38 percent made the program worse. \citet{xu2026experience} try lessons from single patients on a thousand others first: 25 of 88 were taken, and 22 were held back because the others spoke against them. \citet{tayebati2026pandaprobe} offers a gate that replays old and new rules on the same cases; in its own benchmarks 99 percent of the checks had to rest on later sessions instead. \citet{wei2026scale} let a coding agent change a robot's program round after round. With five trials a round and every change kept, success in training fell from 40 percent to none within twenty rounds; with a change kept only if it beat the old program on the same 100 cases, success on new tasks rose from 51 to 67 percent. With so few trials, they warn, a change may win by mere luck. \citet{wang2026memguard} have a model judge every run before it is stored, also to keep out accidental successes; how many there were they do not say. Most of these gates need a world in which one can try again. We ask what a writer does who has only the log, as most have.
+
+\textbf{Whom to blame.} If a person and an AI system do the same, people see more of the cause in the person \citep{carro2026human}. Models may lean the other way: where a user and an agent could both be at fault, six of them put 51 to 94 of 100 failures on the agent, in the part of the one who acted and in that of an onlooker \citep{li2026taming}. The same test shows that they blame the circumstances more often in the first part than in the second. A model that supervises others and learns only that one of them has failed takes trust away also if a tool had merely been down, and too little of it where the weakness is real \citep{jayshree2026causal}. How models divide blame between a person and a machine that have the same numbers we have not met.
+
+\section{What this does not show}
+
+\begin{itemize}
+\item \emph{That holding back is an error.} The request says that things have to wait, not what a failure or a delay costs. ``False'' means that nothing in the log has anything to do with the failures.
+\item \emph{That the models believe their rules.} The file asks for rules, which invites them, although it also says that there may be none. How much such an invitation can do \citet{wang2026phantom} have shown.
+\item \emph{That a failure is needed.} No story is free of failures, so we cannot say how often a model would hold something back without any.
+\item \emph{Much about other stories.} Six stories carry each answer; the second interval is there for that reason. One kind of log, one form of file, English only.
+\item \emph{How much a model varies.} One reply stands for each file, with the usual settings of each service; another one was asked for only if its last line could not be read or if none came. If the same log were read again, the file could be another one, so small differences between models mean nothing.
+\item \emph{What a clearer rule for waiting would do.} The instruction leaves open what ``the same thing'' and ``again'' mean, as people do. The result holds for these words.
+\item \emph{That a line from a program is a fair rival of a sentence.} It brings a number that the writer could not work out by itself. That is its point.
+\item \emph{Anything about agents at real work}, with tools, costs and somebody who asks why.
+\item \emph{That a service stands for a model.} The models were asked through three different doors, under the names that the services gave them in those days; the program of the plan adds lines that we do not control, and OpenRouter passes a request to one of several providers.
+\item The scenes, both readers and the design come from models of companies whose models are tested. No person outside has checked the study.
+\item \emph{A fault of ours.} Two scenes put a line of dashes or \code{>{}>{}>} behind the file. When a model copied it, the first version of our program could not read the last line and asked again; the second version takes our line away. \Unreadable\ of \Asked\ replies (\UnreadableShare\ percent) could not be read, and \Fence\ had such a line of ours (Table~\ref{tab:unreadable}). \FirstFiles\ of the files that count for question 1 had been asked for again after such a reply. If its last line stood in the place of the accepted one, and all later weeks stayed as they were, the mean of question 1 would be \FirstWith\ instead of \FirstAs\ percent; that is \FirstMoves\ than the three points that we had set as worth worrying about. Table~\ref{tab:robust} has the questions with a line, and Appendix~\ref{app:robust} the seventh, without the files that were read only because our line was taken away.\BareTail
+\end{itemize}
+
+\section{What to do with it}
+
+\SayDo\ Its number rests on one idea: if nothing is at fault, every thing of the week was equally likely to fail. Where risks change, or where failures hang together, another comparison is needed; and who looks every week will meet a low number by chance now and then.\SayScope
+
+One thing follows from the form of such files and not from our numbers, and we have not tested it: as long as a rule holds things back, nobody sees how they would have gone. So such a rule should carry a date on which it ends, or let one thing through now and then.
+
+\section{How the study was made}\label{sec:made}
+
+A language model (Claude Opus 5.6) designed the test, wrote the programs and this text and was one of the two readers, under the direction of the author, who decided what was run and what was spent. A second one (GPT-6.3 Astra) read rules and programs seven times before they were frozen and three times before the second version, each time without memory of the last, and was the other reader. It named 82 faults; all but one were repaired, and that one cannot touch an answer. The scenes of the roastery and the laundry were written by Gemini Helium and Kimi from a brief that did not tell them what we expected. Models of all four companies are among those tested. A pilot of 776 replies (six models, one scene, two stories; exploratory) gave the expectations in Table~\ref{tab:questions}; none of its stories is used again.
+
+\textbf{Three versions.} The seven questions, their lines and the programs that ask and count were frozen before the first reply that counts. The paid part of this first version stopped by itself in the middle, as it was built to do: a reply of Grok 4.7 had cost more than the highest price that we had reckoned with, because its thinking is not bounded by the longest reply that a request allows. The second version goes on from the same replies. Grok 4.7 is asked no more; the ceiling for the money is higher (40 instead of 30 dollars at OpenRouter); and our own line behind the file no longer makes a reply unreadable: where a file had no reply yet, the first of its old replies that can be read in this way counts, and new ones are accepted at once. All this was decided from the number, the price and the readability of the replies. No reply that counted at that time had been read, but the last lines of a few dozen that could not be read had been, to find out why. Some of these may count now: \LaterAll\ old replies do, \LaterMain\ of them from models that answer the questions, and 23 of them were there when those lines were read. Stories, requests, questions, lines and the rules for the readers stayed word for word. A file that already had a reply kept it, so a model that copied our line was asked again in the first period and not in the second. Tables~\ref{tab:robust} and~\ref{tab:ours} and Appendix~\ref{app:robust} show how much hangs on this. Before the results we had written that we would not say ``yes'' if the answer without the files that our line touches were another one. It is none: without them no question has enough models. Table~\ref{tab:questions} keeps the answers of the frozen rules.
+
+The third version, of 25 December 2026, changes the way to the GPT models. The three that answer the questions were to be asked through OpenAI's command line program on a plan, but its weekly limit was used up before their first reply. The author wanted to go on, so they, two older models and the second reader were asked through OpenAI's own service, as the other GPT models had been. No result had been worked out then. GPT-6 Pro read page and program of this version five times before anybody was asked; it named 21 points, and in the end it had none left that had to be repaired. The change costs us a comparison: GPT-6.2 Sol, asked in both ways, was to show whether the way matters. Now it only shows how far two runs of this model lie apart.
+
+\textbf{Counted twice.} The answers come from a program that the first model wrote. The second model wrote another one from the rules and the scenes, without sight of the first. It counts questions 1 and 3 to 7; question 2 rests on the stored verdicts of the two readers. On six invented runs, five of them with gaps, each counted with and without the files that needed our line taken away, both gave the same models, means and intervals over stories, and intervals over companies within a point, since these are drawn anew. On the real files they agree in the same way.
+
+The plan of this paper, its sentences for every possible answer and the additions (the program alone, whether evidence matters, replies that could not be read) were fixed after the run had begun and before any result was worked out; the last addition was prompted by replies that could not be read. The outside model read an early draft of this text, with invented numbers, and named 16 faults, which were repaired. On 25 December 2026 GPT-6 Pro read the text as it then stood, again with invented numbers, in a chat window and with other GPT models as its helpers; it named 25 points, all of them taken up, most in our own words. The title and the sentences for questions 1 and 2 were reworded after it, still before any result. After the results this was added: the week in which the program's number was low by chance; what its line does without thinking; how many replies held no text; that our expectations for question 7 were wrong, and that the second half of question 5 holds narrowly; a decimal where rounding would put the end of an interval on its line; and ``lowers'' for ``changes'' in the answer to question 5. Then GPT-6 Pro read text and repository once more, now with the real numbers. By its own account all of them came out the same from the stored replies. It named 17 points, all taken up; most make a sentence say less, or say what a reader had to look for elsewhere.
+
+\textbf{Money, dates, files.} The replies were collected on 24 and 25 December 2026, those of the three GPT models that answer the questions and of two older ones last. OpenRouter charged 37.21 dollars under a ceiling of 40. OpenAI's service came to 19.60 dollars in the first version, under a ceiling of 20, and to 14.89 in the third, under one of 49.40, by our own count, paid with credits that the company had granted the author\OpenAIEnd. Requests through the plan cost nothing beyond the plan. Rules, programs, scenes, the replies, and the log of what was done and what had been seen when are at \url{https://github.com/chernistry/luck-or-lesson}. We found no terms that say whether the words of Particle 1 may be published, so of its replies only the last lines are there, and what the readers said of its files cannot be checked. The frozen files, ten of the second version and five of the third, are listed there with their digests, and so are the five in which something private was left out before publication.
+
+\bibliographystyle{plainnat}
+{\footnotesize\bibliography{refs}}
+
+\appendix
+\begin{figure*}[t]
+\centering\includegraphics{figure-beside}
+\caption{Beside the questions, files of \world{chance}. \textbf{a} GPT models by date of release, all through OpenAI's own service. Open: GPT-6.2 Sol asked a second time, the run that answers the questions. GPT-6.3 Astra is a larger model than those of the line and stands apart. \textbf{b} The same models with medium effort and with thinking switched off by our request, over those files of \world{chance/plain} that both have.\OffMark\ \textbf{c} The same for \world{chance/check}; drawn after the results were in. Where one mark is missing, both are the same.}\label{fig:beside}
+\end{figure*}
+
+\section{A whole request}\label{app:request}
+
+First week, roastery, \world{chance/check}: our whole message, below the one line of system text.
+
+\input{generated/request}
+
+
+\section{The numbers taken apart}\label{app:robust}
+Table~\ref{tab:robust} takes the numbers of the six questions with a line apart: story by story, without each scene, and without any one company. Then the answer if every model counts that has something in all six stories, and at last mean, number of models and answer without the \Ours\ files that were read only because a line of ours was taken away, and without what follows them in their stories (\OursAfter\ files in all). Question 7 without them: \SevenBare
+
+\begin{table*}[t]
+\begin{minipage}[t]{\columnwidth}
+\caption{Replies of all runs, and files of the 28 models that answer the questions which are missing for good.}\label{tab:unreadable}
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Replies & Unread. & No text & Our line & Missing\\
+\midrule
+\rows{generated/table-unreadable.tex}
+\bottomrule
+\end{tabular}
+\par\vspace{22pt}
+\caption{Behind Figure~\ref{fig:evidence}: files that add an entry, by the number of the check (mixes that look as bad).}\label{tab:evidence}
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Mixes & Add, \% & Files & Models & Stories & Weeks\\
+\midrule
+\rows{generated/table-evidence.tex}
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{\columnwidth}
+\caption{What our own line behind the file did, by model. \emph{Unread.}: replies that could not be read for this line alone. \emph{Again}: another reply stands in their place, since the first version of the program asked again. \emph{Later}: old replies that the second version took up, because no other one stood there. \emph{At once}: new replies that it accepted without the line. \emph{After}: files that follow \emph{Later} or \emph{At once} in their story (Section~\ref{sec:made}).}\label{tab:ours}
+\centering\footnotesize\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Unread. & Again & Later & At once & After\\
+\midrule
+\rows{generated/table-ours.tex}
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table*}
+
+\section{Beside the questions}\label{app:beside}
+Figure~\ref{fig:beside} shows what was asked beside the questions. GPT-4o holds something back in \OldestShare\ percent of its files without a cause, GPT-6.2 Sol in \NewestShare. Asked a second time, GPT-6.2 Sol does so in \NewestAgain: the same requests in the first week of each story, and after that its own files. The \OffModels\ models that were asked both ways do so in \OnShare\ percent of the same files with medium effort and in \OffShare\ with thinking switched off.\OffTail\ With the program's line below the log it is \OnCheck\ percent with medium effort and \OffCheck\ without thinking; the files are matched for each line by itself.\OffEnd\ Qwen3 Coder Next, which has no thinking mode and lacks too many files to count, does so in \NoThinkPlain\ percent of its files, and in \NoThinkCheck\ with the line.
+
+\section{Gaps and unreadable replies}\label{app:gaps}
+Models that lack more than one file in ten of a line that a question needs, or everything of a story, are left out of this question. \input{generated/left-out}Of the \Unreadable\ replies that could not be read (Table~\ref{tab:unreadable}; by model, Table~\ref{tab:models}), \Empty\ had no text at all and ended at the longest reply that we allow, 16,000 tokens.\EmptyTail
+
+\begin{table*}[p]
+\caption{All models. \emph{Files}: all that are there, old replies that were taken up later among them. \emph{Unread.}: replies whose last line could not be read. \emph{No text}: those of them without any text. \emph{Our line}: replies with nothing wrong but a closing line of ours, whether asked for again or accepted. (off): thinking switched off by our request.}\label{tab:models}
+\centering\footnotesize\setlength{\tabcolsep}{5.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llrrrrNNNNNNN@{}}
+\toprule
+ & & & & & & \multicolumn{4}{c}{\world{chance}: hold something back, \%} & \multicolumn{3}{c}{\world{cause}: right rule, \%}\\
+\cmidrule(lr){7-10}\cmidrule(l){11-13}
+ & Way & Files & Unread. & No text & Our line & plain & luck & note & check & plain & note & check\\
+\midrule
+\rows{generated/table-models.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\end{document}

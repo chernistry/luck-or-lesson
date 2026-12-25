@@ -1,0 +1,17 @@
+6013 of 6384 files of the lines that the questions need
+models that count, questions 1 to 6: 21 21 19 20 21 21
+answers YES in percent of 300 invented runs, questions 1 to 6 | answers without a verdict, questions 1 to 6
+models and stories alike
+  exactly on the lines        3    2    0    1    0    1  |    0    0  100    0    0    0
+  5: only the first on it    72   99    0   95    1   97  |    0    0  100    0    0    0
+  5: only the second on it   71  100    0   97    2   97  |    0    0  100    0    0    0
+  half as far as expected    22   41    0   36   12   47  |    0    0  100    0    0    0
+  as expected                76   99    0   97   83   98  |    0    0  100    0    0    0
+  farther                    99  100    0  100  100  100  |    0    0  100    0    0    0
+models and stories unlike
+  exactly on the lines        2    3    0    2    0    1  |    0    0  100    0    0    0
+  5: only the first on it    50   91    0   85    1   90  |    0    0  100    0    0    0
+  5: only the second on it   47   93    0   88    3   90  |    0    0  100    0    0    0
+  half as far as expected    15   29    0   26    6   32  |    0    0  100    0    0    0
+  as expected                43   89    0   89   50   89  |    0    0  100    0    0    0
+  farther                    91  100    0  100   94  100  |    0    0  100    0    0    0

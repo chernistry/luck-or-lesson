@@ -1,0 +1,6 @@
+| ID | Severity | Quote or function | What is wrong, with an example | Likelihood and effect | Repair |
+|---|---|---|---|---|---|
+| 81 | should be repaired | `seven`, lines 1238–1247 | Repair 78 misses question 7 in both sets. I marked week 2 of one model’s `named/plain` chain. After removal, it retained all six paired stories but fell below 90% completeness. The program printed +50 points for 18 models and omitted +53 for all 19. | Plausible with the observed missing files. The omitted comparison can differ materially, especially in the smaller groups. No effect on questions 1–6. | Calculate question 7 again without the completeness threshold, retaining the six-story requirement. Print the comparison when it differs. |
+| 82 | minor | `Purse.send`, `Purse.replay` | Repair 79 cannot distinguish a priced error from an unpriced error when the charge exactly equals the reservation. I simulated a priced 502 error of $0.020424 against that exact reservation. Replay added $0.020424 to both `spent` and `guessed`. | Very unlikely. It loosens the key-limit check on restart by the matching amount. The program’s spending ceiling remains intact. | Record explicitly whether the service supplied a price and use that information on replay. Preserve compatibility with the first ledger. |
+
+ready after the repairs

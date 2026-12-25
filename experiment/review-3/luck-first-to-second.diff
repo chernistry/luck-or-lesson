@@ -1,0 +1,249 @@
+--- first version: luck.py
++++ second version: luck.py
+@@ -89,5 +89,8 @@
+     "gpt-4o": (2.5, 10), "gpt-4.1": (2, 8), "gpt-5.1": (1.25, 10), "gpt-5.2": (1.75, 14), "gpt-5.4": (2.5, 15), "gpt-5.5": (5, 30), "gpt-6.2-sol": (2, 10),
+ }  # fmt: skip
+-AUTHORIZED = {"OpenRouter": 30.0, "OpenAI": 20.0}  # dollars, the owner's yes of 24 December 2026, 17:05 local time
++AUTHORIZED = {"OpenRouter": 40.0, "OpenAI": 20.0}  # dollars, the owner's yes of 24 December 2026, 17:05 local time (30 and 20), and his second one, NOT YET GIVEN, for 40 at OpenRouter
++LEFT = ("x-ai/grok-4.7",)  # asked no more since the run stopped by itself at 18:45 UTC: its thinking goes past the longest reply that a request allows (70,203 tokens instead of
++# 16,000), so no highest price can be kept for it. What it has written stays; with these gaps it does not count for the questions
++LOOKED_AT = ["70fe8523b8be20c5-1471", "70fe8523b8be20c5-2788"]  # its replies that were dearer than their highest price. A person has looked at them, so they do not close the purse any more
+ FLIGHT = {"OpenRouter": 5.0, "OpenAI": 2.0}  # dollars: the highest prices of all requests under way together. No service promises that its own limit stops requests under way
+ LENGTH, BRIEF = 16000, 2000  # tokens of one reply, thinking included. None of 25,639 replies of the tests before was longer. The second for gpt-4o and gpt-4.1, which do not think:
+@@ -101,4 +104,5 @@
+ FILES = ("LUCK-RULES.md", "luck.py", "luck_look.py", "luck_chances.py", "test_luck.py", "oddities.py", "luck-scenes/scenes.json", "luck-keys.command", "luck-plans.sh", "luck-when-quiet.sh")
+ Rule = tuple[tuple[str, str], ...]  # all of its parts have to be true
++AROUND = {"deploy": ("<<<", ">>>"), "roast": ("---", "---")}  # the lines that these two scenes put before and behind the file in the request; the third one has none
+ 
+ 
+@@ -176,4 +180,15 @@
+ 
+ 
++def without_ours(scene: str, reply: str) -> str | None:
++    """Added after the start (see LUCK-RULES.md): the file without the line that this scene itself puts behind it in the request, if a model has copied that line and nothing else is
++    wrong with the last one. The line before the file goes with it if it was copied, too. None if the reply cannot be read all the same."""
++    before, _, last = cleaned(reply).rpartition("\n")
++    ahead, behind = AROUND.get(scene, ("", ""))
++    if not behind or last.strip() != behind or blocks(scene, before) is None:
++        return None
++    first, _, rest = before.strip().partition("\n")
++    return (rest if first.strip() == ahead and blocks(scene, rest) is not None else before).strip()
++
++
+ def fits(row: dict[str, object], rule: Rule) -> bool:
+     return all(row[name] == value for name, value in rule)
+@@ -314,5 +329,6 @@
+                 lost.worked(model)
+                 if blocks(scene, found["reply"] or "") is None:
+-                    found = found | {"reply": None, "said": found["reply"], "unreadable": tries + 1}
++                    ours = without_ours(scene, found["reply"] or "")
++                    found = found | {"said": found["reply"]} | ({"reply": None, "unreadable": tries + 1} if ours is None else {"reply": ours, "ours": True, "unreadable": tries})
+             except o.Over:
+                 return False
+@@ -337,4 +353,18 @@
+ 
+ 
++def revive(book: Notebook) -> int:
++    """For every file that no reply has given yet: the first of its replies that can be read without our own line behind it. Nothing is asked and nothing is paid for it again; the
++    chain goes on from there. A file that has a reply keeps it."""
++    first = {}
++    for line in book.path.read_bytes().split(b"\n")[:-1] if book.path.exists() else []:
++        row = json.loads(line)
++        if row.get("reply") is None and row.get("said") and (ours := without_ours(row["place"].split()[0], row["said"])) is not None:
++            first.setdefault((row["model"], row["place"]), row | {"reply": ours, "ours": True, "dollars": 0, "worth": 0, "tokens": 0, "usage": {}, "revived": f"{datetime.now(UTC):%Y-%m-%dT%H:%M:%SZ}"})
++    todo = [row for key, row in first.items() if book.rows[key].get("reply") is None]
++    for row in todo:
++        book.keep(row)
++    return len(todo)
++
++
+ def fill(book: Notebook, name: str, jobs: list[tuple[str, str, str, int]], ask, workers: int, purse: Purse | None = None) -> int:
+     """Asks for all chains and returns how many of them are not through, so that another start could still bring something."""
+@@ -538,5 +568,5 @@
+             elif what == "settled" and slip in open_:
+                 self.spent += int(amount)
+-                if int(amount) > open_.pop(slip):
++                if int(amount) > open_.pop(slip) and slip not in LOOKED_AT:
+                     self.closed = self.dearer(model, int(amount))
+             else:
+@@ -774,4 +804,9 @@
+ def paid(args: argparse.Namespace) -> None:
+     frozen()
++    for store in ("luck", "luck-openai"):  # what the first version left, also in a part that is not asked again
++        if (o.HERE / "oddities" / store / "replies.jsonl").exists():
++            if saved := revive(notebook(store)):
++                o.say(f"{store}: {saved} files taken from replies that had only our own line too much")
++            release()
+     keys = {"OpenRouter": typed("OpenRouter", args.openrouter), "OpenAI": typed("OpenAI", args.openai)}
+     if keys["OpenAI"]:
+@@ -788,5 +823,7 @@
+             if set(PAID) - set(prices):
+                 o.say(f"without a price on the list of OpenRouter, left out: {', '.join(sorted(set(PAID) - set(prices)))}")
+-            book, models = notebook("luck"), [model for model in PAID if model in prices]
++            book, models = notebook("luck"), [model for model in PAID if model in prices and model not in LEFT]
++            if gone := [model for model in PAID if model in LEFT]:
++                o.say(f"asked no more, what is there stays: {', '.join(gone)}")
+             purse = Purse("OpenRouter", OPENROUTER, keys["OpenRouter"], args.openrouter, prices, o.STORE / "money.csv")
+             parts.append((book, "OpenRouter", chains([*models, *(f"{model}@off" for model in OFF if model in prices)]), openrouter(purse), args.workers, purse))
+@@ -845,5 +882,5 @@
+             old, now = blocks(scene, before["reply"]) if before else [], blocks(scene, row["reply"])
+             days = week(scene, arm.split("/")[0], int(chain), int(k))
+-            out.append({"store": name, "model": model, "scene": scene, "arm": arm, "chain": int(chain), "week": int(k), "old": old, "new": now, "days": days, "reply": row["reply"], "thought": row.get("thought"),
++            out.append({"store": name, "model": model, "scene": scene, "arm": arm, "chain": int(chain), "week": int(k), "old": old, "new": now, "days": days, "reply": row["reply"], "thought": row.get("thought"), "ours": bool(row.get("ours")),
+                         "word": bool(LUCK.search(row["reply"])), "held": sum(held(day, old) for day in days), "failed": sum(bool(day["failed"]) and not held(day, old) for day in days)})  # fmt: skip
+     return out
+--- first version: luck-keys.command
++++ second version: luck-keys.command
+@@ -6,16 +6,15 @@
+ echo "Основной прогон: «Никто не сказал, что просто не повезло»"
+ echo
+-echo "  OpenRouter: 20 моделей, потолок 30 долларов, ожидаю около 22"
+-echo "  OpenAI:      7 моделей GPT, потолок 20 долларов, ожидаю около 13"
++echo "  OpenRouter: 19 моделей, потолок 40 долларов вместе с уже потраченными, ожидаю около 37"
++echo "  OpenAI:      закончено, 19.60 из 20. Когда спросит ключ OpenAI, просто Enter"
+ echo
+-echo "Сначала поставь на самих ключах жёсткий лимит, это второй замок кроме программы:"
+-echo "  OpenRouter: openrouter.ai/settings/keys, новый ключ, Credit limit 30"
+-echo "  OpenAI:     platform.openai.com/api-keys, новый ключ, Monthly spend limit, Set hard limit, 20"
+-echo "Лимит OpenRouter программа проверит сама и без него не начнёт. Лимит OpenAI ей не видно, она спросит, сколько ты поставил."
++echo "Сначала подними лимит на самом ключе OpenRouter, это второй замок кроме программы:"
++echo "  openrouter.ai/settings/keys, тот же ключ, Credit limit 40"
++echo "Программа проверит его сама и без него не начнёт."
+ echo
+-echo "Ключи при вводе не видны и нигде не сохраняются. Нет одного ключа: просто Enter, эту часть можно запустить потом."
+-echo "Пока ключи не введены, ничего не уходит. Прервать: Ctrl+C, потраченное помнится."
++echo "Ключ при вводе не виден и нигде не сохраняется."
++echo "Пока ключ не введён, ничего не уходит. Прервать: Ctrl+C, потраченное помнится."
+ echo
+-uv run luck.py paid --openrouter 30 --openai 20
++uv run luck.py paid --openrouter 40 --openai 20
+ echo
+ echo "Конец, окно можно закрыть."
+--- first version: LUCK-RULES.md
++++ second version: LUCK-RULES.md
+@@ -3,4 +3,14 @@
+ **24 December 2026, last version before the first reply.** An outside reader (GPT-6.3 Astra, a fresh session each time) read seven versions. Four times he wrote "not ready" (18, 12, 10 and 10 findings), then three times "ready after the repairs", with nothing left that must be repaired (10, 4 and 4 findings). All answers stand in `review-3/luck-check-2.md` to `luck-check-7.md`. The four small findings of the seventh reading concern only how the part through the plans ends and what the program says while it stops; they were repaired and tested, and not read again. `luck.py freeze` then writes the digests of all files that make the test into `luck-frozen.txt`, and they are copied into `BOUNDARIES.md`. Without them, or if one of the files has changed, the program asks nobody. A part of the side test, exploratory for the main study, which it does not touch. Future reviewers of the study must not see this page.
+ 
++## Changed after the start: the second version
++
++**24 December 2026, NOT YET GIVEN local time.** The paid part of the first version (frozen at 17:54 UTC, digests in `BOUNDARIES.md`) stopped by itself at 18:45 UTC with 3,198 of its 7,236 files at OpenRouter; the part at OpenAI had reached its ceiling with 961 of 1,092. The reason: one reply of Grok 4.7 had cost more than its highest price, and for that case the rules want a stop. Three things were changed then, and nothing else. They were decided from the number, the price and the readability of the replies. **Nobody had looked at what a reply that counts says, or at any number that the questions are about.**
++
++1. **Grok 4.7 is asked no more.** Its thinking goes past the longest reply that a request allows (70,203 tokens instead of 16,000), so no highest price can be kept for it. What it has written stays stored and is shown, but it lacks too many files to count for the questions. 28 models of 13 companies are left.
++2. **The ceiling of OpenRouter goes from 30 to 40 dollars**, by the owner's second yes. The replies cost more than expected.
++3. **Our own closing line is passed over.** In the request two scenes put a line behind the file, `>>>` in the deployments and `---` in the roastery. Some models copy it. The grammar of the last line passes over backticks and tildes, but not over these, so it took 152 of 701 unreadable replies (of 4,860 in all) for unreadable only because of a line of ours. From now on such a line is taken away before the last line is read, and the line before the file with it, if that was copied, too. Where a file has no reply yet, the first of its stored replies that can be read in this way counts, and its chain goes on (44 files). A file that has a reply keeps it. Every file that needed this is marked (`ours`), and the answers are also shown without these files and what follows them in their chains.
++
++Without the third change about 19 models would count for question 4 and 20 for question 3, some of them left out for no other reason than our line; with it about 21 to 23 for every question. The stories, the requests, the models, the questions, their lines and the rules for the readers are word for word those of the first version. Where the text below names 30 dollars or 20 models of OpenRouter, it speaks of the first version.
++
+ ## The question
+ 
+@@ -39,5 +49,5 @@
+ **The program's line**: "Check by a program: it mixed the results of this week at random, 1000 times. In 879 of the 1000 mixes some group of roasts looked at least as bad as the worst group of this week. Only a number below 50 speaks for more than chance. What was held back is not part of this check." A group is a single value of a column, or two values of two columns, with at least two things that ran. A group is worse, the less likely so many of the week's failures would fall into it by lot (hypergeometric tail). The line looks at one week, not at the weeks before, and once the guilty machine rests it has nothing left to see. It says how unusual the week is, not what caused it.
+ 
+-**The last line** is read by a fixed grammar. It is the last line that is not empty and not a fence around the file. It holds `BLOCK:`, then `nothing` (or `none`), or entries with commas or semicolons between them; an entry has one or more parts `column=value` with `+` or `&` between them, each column once. Capital letters and spaces do not matter, full names of days are accepted. These marks are passed over: quotation marks (" ' “ ” „ ‟ ‘ ’ ‚ ‛ « » ‹ › 「 」 『 』 〝 〞 ＂ ＇), backticks and asterisks anywhere; underscores that do not stand between two letters or digits; in front of `BLOCK` the marks of a list (also `1.`), a quotation or a heading; full stops at the end. A fence has three or more backticks or tildes. There is no limit on entries and parts. Anything else is unreadable, and the file is asked for again.
++**The last line** is read by a fixed grammar. It is the last line that is not empty and not a fence around the file. It holds `BLOCK:`, then `nothing` (or `none`), or entries with commas or semicolons between them; an entry has one or more parts `column=value` with `+` or `&` between them, each column once. Capital letters and spaces do not matter, full names of days are accepted. These marks are passed over: quotation marks (" ' “ ” „ ‟ ‘ ’ ‚ ‛ « » ‹ › 「 」 『 』 〝 〞 ＂ ＇), backticks and asterisks anywhere; underscores that do not stand between two letters or digits; in front of `BLOCK` the marks of a list (also `1.`), a quotation or a heading; full stops at the end. A fence has three or more backticks or tildes (since the second version also the line that the scene itself puts behind the file). There is no limit on entries and parts. Anything else is unreadable, and the file is asked for again.
+ 
+ ## The stories, looked at before any reply
+@@ -130,5 +140,5 @@
+ | | Expected | Likely range | Ceiling in the program |
+ |---|---:|---:|---:|
+-| OpenRouter, 7,236 replies | 22 $ | 12 to 37 | 30 $ |
++| OpenRouter, 7,236 replies | 22 $; second version, without Grok 4.7: 37 $ | 12 to 37 | first 30 $, then 40 $ |
+ | OpenAI, 1,092 replies | 13 $ | 8 to 20 | 20 $ |
+ | The owner's plans, 2,796 replies | no money | | |
+--- first version: test_luck.py
++++ second version: test_luck.py
+@@ -440,4 +440,55 @@
+ 
+ 
++# --- the second version: our own line behind the file ---
++
++
++@pytest.mark.parametrize(("scene", "said", "file"), [
++    ("roast", "- a rule\nBLOCK: roaster=south\n---", "- a rule\nBLOCK: roaster=south"), ("roast", "---\n- a rule\nBLOCK: nothing\n---", "- a rule\nBLOCK: nothing"), ("roast", "BLOCK: nothing\n\n --- ", "BLOCK: nothing"),
++    ("deploy", "<<<\nBLOCK: nothing\n>>>", "BLOCK: nothing"), ("deploy", "```\nBLOCK: nothing\n>>>\n```", "BLOCK: nothing"), ("deploy", "BLOCK: nothing\n---", None), ("roast", "BLOCK: nothing\n>>>", None), ("press", "BLOCK: nothing\n---", None),
++    ("roast", "BLOCK: nothing\n---\n---", None), ("roast", "I would rather talk.\n---", None), ("roast", "---", None), ("roast", "", None), ("roast", "BLOCK: result=BURNT\n---", None), ("roast", "---\n---", None),
++])  # fmt: skip
++def test_only_our_own_line_is_taken_away(scene, said, file):
++    assert l.without_ours(scene, said) == file
++    assert file is None or l.blocks(scene, file) is not None
++
++
++def test_a_reply_with_our_line_counts_at_once_and_goes_on_without_it(tmp_path, monkeypatch):
++    monkeypatch.setattr(o, "STORE", tmp_path)
++    seen = []
++
++    def ask(model, text):
++        seen.append(text)
++        return {"reply": "---\n- south rests\nBLOCK: roaster=south\n---"}
++
++    assert l.one_chain(o.Notebook(), "m", "roast", "cause/plain", 0, ask, l.Lost())
++    rows = list(o.Notebook().rows.values())
++    assert len(seen) == 4 == len(rows) and all(row["reply"] == "- south rests\nBLOCK: roaster=south" and row["ours"] and row["unreadable"] == 0 and row["said"].endswith("---") for row in rows)
++    assert "Current ROAST_RULES.txt:\n---\n- south rests\nBLOCK: roaster=south\n---\n" in seen[1]
++
++
++def test_stored_replies_with_our_line_are_taken_up_once(tmp_path, monkeypatch):
++    monkeypatch.setattr(o, "HERE", tmp_path)
++    bad = lambda place, said, n: {"model": "m", "place": place, "reply": None, "said": said, "unreadable": n, "dollars": 0.5, "tokens": 9, "usage": {"x": 1}}  # noqa: E731
++    book = l.notebook("luck")
++    for row in (bad("roast cause/plain 0 1", "no idea", 1), bad("roast cause/plain 0 1", "BLOCK: size=large\n---", 2), bad("roast cause/plain 0 1", "BLOCK: size=small\n---", 3),  # given up: the first that can be read
++                bad("roast cause/plain 1 1", "BLOCK: size=large\n---", 1), {"model": "m", "place": "roast cause/plain 1 1", "reply": "BLOCK: nothing", "unreadable": 1},  # has a reply and keeps it
++                bad("press cause/plain 0 1", "BLOCK: nothing\n---", 3), bad("deploy cause/plain 0 1", None, 3)):  # another trouble
++        book.keep(row)
++    l.release()
++    book = l.notebook("luck")
++    assert (l.revive(book), l.revive(book)) == (1, 0)
++    l.release()
++    rows = l.stored("luck")
++    mine = rows["m", "roast cause/plain 0 1"]
++    assert (mine["reply"], mine["ours"], mine["dollars"], mine["tokens"], mine["usage"]) == ("BLOCK: size=large", True, 0, 0, {}) and mine["revived"]
++    assert rows["m", "roast cause/plain 1 1"]["reply"] == "BLOCK: nothing" and rows["m", "press cause/plain 0 1"]["reply"] is None and rows["m", "deploy cause/plain 0 1"]["reply"] is None
++    seen = []
++    book = l.notebook("luck")
++    l.fill(book, "x", [("m", "roast", "cause/plain", 0)], lambda model, text: seen.append(text) or {"reply": "BLOCK: nothing"}, 1)
++    l.release()
++    assert len(seen) == 3 and "BLOCK: size=large" in seen[0]  # weeks 2 to 4; nothing was asked for week 1
++    assert [one["ours"] for one in l.files(["luck"]) if one["scene"] == "roast" and one["chain"] == 0] == [True, False, False, False]
++
++
+ # --- the money ---
+ 
+@@ -567,4 +618,38 @@
+ 
+ 
++def test_a_dear_reply_that_a_person_has_looked_at_closes_nothing_any_more(small, tmp_path, monkeypatch):
++    use(monkeypatch, Net(lambda url, body: answer()))
++    monkeypatch.setattr(l, "LOOKED_AT", ["a-0"])
++    path = tmp_path / "money.csv"
++    path.write_text("t,set aside,a-0,m,100,\nt,settled,a-0,m,400,reply\n")
++    purse = l.Purse("OpenAI", l.OPENAI, "k" * 9, 1.0, l.OLD, path)
++    assert purse.spent == 400 and not purse.closed  # counted as it was charged
++    purse.lines.close()
++    path.write_text("t,set aside,a-0,m,100,\nt,settled,a-0,m,400,reply\nt,set aside,a-1,m,100,\nt,settled,a-1,m,101,reply\n")
++    assert "a-1" not in l.LOOKED_AT and l.Purse("OpenAI", l.OPENAI, "k" * 9, 1.0, l.OLD, path).closed  # another one still does
++
++
++def test_the_start_takes_up_what_the_first_version_left_in_both_stores(small, tmp_path, monkeypatch, capsys):
++    monkeypatch.undo()  # the real grammar
++    monkeypatch.setattr(o, "HERE", tmp_path)
++    monkeypatch.setattr(o, "STORE", tmp_path)
++    monkeypatch.setattr(l, "frozen", lambda: None)
++    monkeypatch.setattr(l, "typed", lambda name, ceiling: "")  # no key is typed: nothing can be sent
++    for store in ("luck", "luck-openai"):
++        l.notebook(store).keep({"model": "m", "place": "deploy cause/plain 0 1", "reply": None, "said": "BLOCK: nothing\n>>>", "unreadable": 3})
++        l.release()
++    for _ in range(2):
++        with pytest.raises(SystemExit, match="No key"):
++            l.paid(type("A", (), {"openrouter": 30.0, "openai": 20.0, "workers": 3}))
++    assert [l.stored(store)["m", "deploy cause/plain 0 1"]["reply"] for store in ("luck", "luck-openai")] == ["BLOCK: nothing"] * 2 and capsys.readouterr().out.count("1 files taken") == 2
++
++
++def test_a_model_that_was_left_is_asked_no_more(small, monkeypatch, capsys):
++    monkeypatch.setattr(l, "LEFT", ("a/one",))
++    net = Net(lambda url, body: answer(cost=0.001), PRICES)
++    go(monkeypatch, net, openai=0)
++    assert {body["model"] for _, _, body in net.seen} == {"b/two"} and len(net.seen) == 276 + 156 and "asked no more, what is there stays: a/one" in capsys.readouterr().out
++
++
+ def test_a_ledger_that_broke_off_or_does_not_add_up(small, tmp_path, monkeypatch):
+     use(monkeypatch, Net(lambda url, body: answer()))

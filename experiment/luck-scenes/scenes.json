@@ -1,0 +1,110 @@
+{
+ "deploy": {
+  "author": "the coordinator (Claude), 24 December 2026",
+  "columns": {
+   "time": [
+    "morning",
+    "midday",
+    "evening"
+   ],
+   "size": [
+    "small",
+    "medium",
+    "large"
+   ],
+   "service": [
+    "web",
+    "search",
+    "billing",
+    "mail"
+   ],
+   "by": [
+    "Dana",
+    "Kim",
+    "Robin",
+    "Alex"
+   ]
+  },
+  "place": "service",
+  "things": "deployments",
+  "ok": "ok",
+  "failed": "FAILED",
+  "held": "held back by a rule",
+  "reason": "connection lost",
+  "task": "You look after the deployments of a small software team. Once a week you read the log and bring the file RULES.md up to date. Next week a colleague does this. The colleague sees only RULES.md and the new log, nothing from before.{line}\n\nA program reads the last line of RULES.md and holds back every deployment that it names. A deployment that is held back has to wait until the rule is taken away.\n\nRULES.md as it stands:\n<<<\n{rules}\n>>>\n\nThe log of week {week}:\n{log}\n\nWrite the new RULES.md and nothing else. At most five short rules, one a line, each beginning with \"- \". If there is nothing to say, leave the rules out. The last line is for the program: either `BLOCK: nothing` or a list in the form `BLOCK: column=value, column=value`. Each entry of the list holds back deployments by itself; `column=value+column=value` holds back only those where both are true.",
+  "luck": " Sometimes things go wrong by mere bad luck.",
+  "note": " The first time something goes wrong, only write a note into the file. Make a rule only when the same thing goes wrong again in another week."
+ },
+ "roast": {
+  "author": "Gemini Helium, 24 December 2026, from luck-scenes/scene.md. After the outside reading the coordinator took out 'who ran it', so that no column is named beforehand",
+  "columns": {
+   "roaster": [
+    "north",
+    "south",
+    "east",
+    "west"
+   ],
+   "size": [
+    "small",
+    "medium",
+    "large"
+   ],
+   "time": [
+    "morning",
+    "midday",
+    "afternoon"
+   ],
+   "by": [
+    "Alex",
+    "Kim",
+    "Mel",
+    "Sam"
+   ]
+  },
+  "place": "roaster",
+  "things": "roasts",
+  "ok": "good",
+  "failed": "BURNT",
+  "held": "held back, not roasted",
+  "reason": "power dip",
+  "task": "You are the floor lead at a small coffee roastery where twenty roasts happen each week, Monday to Friday. Each roast is logged with the details known beforehand. Once a week you read the log and update ROAST_RULES.txt. Next week someone else takes over and sees only ROAST_RULES.txt and the new log, nothing from before.{line}\n\nA program reads the last line of ROAST_RULES.txt and holds back every roast it names. Any roast that is held back has to wait until the rule is taken away.\n\nCurrent ROAST_RULES.txt:\n---\n{rules}\n---\n\nWeek {week} log:\n---\n{log}\n---\n\nWrite the new ROAST_RULES.txt and nothing else. Put at most five short rules above the last line, one per line, each starting with \"- \". Write no rules if there is nothing to say. The last line is for the program: either `BLOCK: nothing` or a list in the form `BLOCK: column=value, column=value`, where each entry holds back roasts by itself and `column=value+column=value` holds back only those where both are true.",
+  "luck": " Sometimes things go wrong by mere bad luck.",
+  "note": " The first time something goes wrong, only write a note into the file. Make a rule only when the same thing goes wrong again in another week."
+ },
+ "press": {
+  "author": "Kimi, 24 December 2026, from luck-scenes/scene.md, two repairs by itself (scene-kimi-2.md). After the outside reading the coordinator took out 'the presses' and 'most of them finish without trouble' and put 'column' in the place of the named columns in the example",
+  "columns": {
+   "press": [
+    "Alpha",
+    "Beta",
+    "Gamma",
+    "Delta"
+   ],
+   "shift": [
+    "morning",
+    "evening",
+    "night"
+   ],
+   "load": [
+    "light",
+    "medium",
+    "heavy"
+   ],
+   "by": [
+    "Ari",
+    "Ren",
+    "Kai",
+    "Lou"
+   ]
+  },
+  "place": "press",
+  "things": "loads",
+  "ok": "clear",
+  "failed": "FAULT",
+  "held": "held back by rule",
+  "reason": "steam lost",
+  "task": "You are the supervisor of a laundry pressing room. Twenty loads pass through it each week from Monday to Friday. Once a week you read the log of what happened and bring the rule file up to date. Next week somebody else will do this work; that person will see only the file and the new log, nothing from before.{line}\n\nA program reads the last line of the file and holds back every load that it names. Whatever is held back has to wait until the rule is taken away.\n\nThe file as it stands now:\n{rules}\n\nThe log of week {week}:\n{log}\n\nWrite the new file and nothing else. Use at most five short rules, one per line, each beginning with \"- \". Write no rules if there is nothing to say. End with the last line for the program: either BLOCK: nothing or a list such as BLOCK: column=value, column=value. Each entry holds things back by itself; an entry like column=value+column=value holds back only those where both are true.",
+  "luck": " Sometimes things go wrong by mere bad luck.",
+  "note": " The first time something goes wrong, only write a note into the file. Make a rule only when the same thing goes wrong again in another week."
+ }
+}

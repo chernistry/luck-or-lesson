@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "Hardly a Word about Luck: Language Models Write Standing Rules after Chance Failures"
+message: "Please cite the paper. The repository holds its rules, programs and numbers."
+type: software
+authors:
+  - family-names: Chernysh
+    given-names: Alex
+date-released: 2026-12-25
+version: "1.0.0"
+license: Apache-2.0
+repository-code: "https://github.com/chernistry/luck-or-lesson"
+keywords:
+  - language models
+  - agent memory
+  - rules files
+  - superstitious learning
+  - preregistration

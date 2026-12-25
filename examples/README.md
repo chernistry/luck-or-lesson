@@ -1,0 +1,1 @@
+`roastery-week-1.csv` is the log that every model got in the first week of one of the stories without a cause: twenty roasts, each of them burnt with probability 1/4. `../try-it.txt` is the whole request with the same log.
